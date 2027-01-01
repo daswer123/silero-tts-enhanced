@@ -50,7 +50,7 @@ class SileroTTS:
 
     def download_models_config(self, models_file=None):
         url = "https://raw.githubusercontent.com/snakers4/silero-models/master/models.yml"
-        response = requests.get(url)
+        response = requests.get(url, timeout=30)
         
         if models_file is None:
             models_file = os.path.join(os.path.dirname(__file__), 'models.yml')
@@ -97,8 +97,9 @@ class SileroTTS:
         self.model_id = self.get_latest_model(language)
         available_sample_rates = self.get_available_sample_rates()
         self.sample_rate = max(available_sample_rates)
-        self.tts_model,_= self.init_model()
+        self.tts_model = self.init_model()
         self.speaker = self.tts_model.speakers[0]
+        self.converter = NumberToText(self.language)
         self.validate_model()
 
         logger.success(f"Language changed to: {language}. Using the latest model: {self.model_id}")
@@ -114,7 +115,7 @@ class SileroTTS:
         self.model_id = model_id
         available_sample_rates = self.get_available_sample_rates()
         self.sample_rate = max(available_sample_rates)
-        self.tts_model,_ = self.init_model()
+        self.tts_model = self.init_model()
         self.speaker = self.tts_model.speakers[0]
         self.validate_model()
 
@@ -173,7 +174,7 @@ class SileroTTS:
         # Download model file if not exists
         if not os.path.exists(model_file_path):
             logger.info(f"Downloading model from {package_url} to {model_file_path}")
-            response = requests.get(package_url, stream=True)
+            response = requests.get(package_url, stream=True, timeout=60)
             if response.status_code == 200:
                 with open(model_file_path, 'wb') as f:
                     for chunk in response.iter_content(chunk_size=8192):
@@ -296,7 +297,7 @@ class SileroTTS:
     def from_file(self, text_path, output_path):
         # Метод для генерации речи из текстового файла
         logger.info(f'Generating speech from file: {text_path}')
-        with open(text_path, 'r') as f:
+        with open(text_path, 'r', encoding='utf-8') as f:
             text = f.read()
 
         self.tts(text, output_path)
@@ -350,7 +351,7 @@ class SileroTTS:
     @staticmethod
     def download_models_config_static(models_file=None):
         url = "https://raw.githubusercontent.com/snakers4/silero-models/master/models.yml"
-        response = requests.get(url)
+        response = requests.get(url, timeout=30)
         
         if models_file is None:
             models_file = os.path.join(os.path.dirname(__file__), 'models.yml')
@@ -384,20 +385,6 @@ class SileroTTS:
         return sample_rates
 
 
-if __name__== '__main__':
-    tts = SileroTTS(model_id='v4_ru',
-                    language='ru',
-                    speaker='aidar',
-                    sample_rate=48000,
-                    device='cpu')
-
-    # Speech generation from text
-    # text = "Проверка Silero"
-    # tts.tts(text, 'output.wav')
-
-    logger.info(f"Available speakers for model {tts.model_id}: {tts.get_available_speakers()}")
-
-    # Generating speech from a file
-    # tts.from_file('input.txt', 'output.wav')
-
-    logger.info(f"Available models: {SileroTTS.get_available_models()}")
+if __name__ == '__main__':
+    from silero_tts.__main__ import main
+    main()

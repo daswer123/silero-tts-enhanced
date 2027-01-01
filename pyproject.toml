@@ -1,12 +1,12 @@
 [build-system]
-requires = ["hatchling","hatch-vcs"]
+requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
 name = "silero-tts"
-version = "0.0.5"
+version = "0.0.6"
 authors = [
-  { name="daswer123", email="daswerq123@gmail.com" },
+  { name = "daswer123", email = "daswerq123@gmail.com" },
 ]
 description = "Script over the official Silero so that it can be conveniently and quickly used from the code or from the console"
 readme = "README.md"
@@ -20,7 +20,7 @@ classifiers = [
 dependencies = [
   "torch",
   "torchaudio",
-  "omegaConf",
+  "omegaconf",
   "number2text",
   "pyyaml",
   "requests",
@@ -29,9 +29,17 @@ dependencies = [
   "loguru",
 ]
 
+[project.scripts]
+silero-tts = "silero_tts.__main__:main"
+
 [project.urls]
-Homepage = "https://github.com/daswer123/silero_cli"
-"Bug Tracker" = "https://github.com/daswer123/silero_cli/issues"
+Homepage = "https://github.com/daswer123/silero-tts-enhanced"
+"Bug Tracker" = "https://github.com/daswer123/silero-tts-enhanced/issues"
 
 [tool.hatch.build.targets.wheel]
-only-include=["silero_tts"]
+only-include = ["silero_tts"]
+exclude = [
+  "silero_tts/silero_models",
+  "silero_tts/latest_silero_models.yml",
+  "silero_tts/models.yml",
+]
